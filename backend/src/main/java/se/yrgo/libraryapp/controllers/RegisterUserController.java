@@ -1,6 +1,9 @@
 package se.yrgo.libraryapp.controllers;
 
 import javax.inject.Inject;
+
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+
 import io.jooby.annotations.GET;
 import io.jooby.annotations.POST;
 import io.jooby.annotations.Path;
@@ -22,9 +25,13 @@ public class RegisterUserController {
     @POST
     public boolean register(RegisterUserData userData) {
         if (Username.validate(userData.getName()) && RealName.validate(userData.getRealName())) {
-            return userDao.register(userData.getName(), userData.getRealName(), userData.getPassword());
+            // skapa en password hash grej
+            Argon2PasswordEncoder encoder = new Argon2PasswordEncoder();
+            String passwordHash = encoder.encode(userData.getPassword());
+
+            return userDao.saveToDb(userData.getName(), userData.getRealName(), userData.getPassword(), passwordHash);
         }
-        
+
         return false;
     }
 

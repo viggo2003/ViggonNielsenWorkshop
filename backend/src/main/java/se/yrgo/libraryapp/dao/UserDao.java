@@ -58,24 +58,20 @@ public class UserDao {
         return Optional.empty();
     }
 
-    public boolean register(String name, String realname, String password) {
-        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder();
-        String passwordHash = encoder.encode(password);
-
-        // handle names like Ian O'Toole
-        realname = realname.replace("'", "\\'");
-
+    public boolean saveToDb(String name, String realname, String password, String passwordHash) {
         try (Connection conn = ds.getConnection()) {
             conn.setAutoCommit(false);
 
             return insertUserAndRole(name, realname, passwordHash, conn);
         } catch (SQLException ex) {
+            //testa exception
             logger.error("Unable to register user " + name, ex);
             return false;
         }
     }
 
     public boolean isNameAvailable(String name) {
+        // testa ett namn mindre än 3 och ett som är null
         if (name == null || name.trim().length() < 3) {
             return false;
         }
@@ -88,6 +84,7 @@ public class UserDao {
                 return !rs.next();
             }
         } catch (SQLException ex) {
+            // testa så du får ett exception
             logger.error("Unable to lookup user name " + name, ex);
             return false;
         }
@@ -105,12 +102,12 @@ public class UserDao {
             if (userId.getId() > 0 && addToUserRole(conn, userId)) {
                 conn.commit();
                 return true;
-            }
-            else {
+            } else {
                 conn.rollback();
                 return false;
             }
         } catch (SQLException ex) {
+            // testa få exception
             conn.rollback();
             logger.error("Unable to register user " + name, ex);
             return false;
@@ -132,5 +129,6 @@ public class UserDao {
         try (Statement stmt = conn.createStatement()) {
             return stmt.executeUpdate(insertRole) == 1;
         }
+
     }
 }

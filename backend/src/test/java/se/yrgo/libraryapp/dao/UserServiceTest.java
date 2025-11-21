@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import se.yrgo.libraryapp.entities.*;
 import se.yrgo.libraryapp.services.UserService;
 
@@ -16,16 +18,47 @@ public class UserServiceTest {
     private UserDao userDao;
 
     @Test
+    @SuppressWarnings("deprecation")
     void correctLogin() {
         final String userId = "1";
         final UserId id = UserId.of(userId);
         final String username = "testuser";
         final String password = "password";
-        final String passwordHash = "$argon2i$v=19$m=16,t=2,p=1$QldXU09Sc2dzOWdUalBKQw$LgKb6x4usOpDLTlXCBVhxA";
+        final String passwordHash = "password";
         final LoginInfo info = new LoginInfo(id, passwordHash);
+        final PasswordEncoder encoder = org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
         when(userDao.getLoginInfo(username)).thenReturn(Optional.of(info));
-        UserService userService = new UserService(userDao);
+        UserService userService = new UserService(userDao, encoder);
         assertThat(userService.validate(username,
                 password)).isEqualTo(Optional.of(id));
     }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void registerReturnsSuccess() {
+        PasswordEncoder pe = org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
+
+        UserService us = new UserService(userDao, pe);
+        String name = "username";
+        String realname = "john doe";
+        String password = "password";
+
+        assertThat(us.register(name, realname, password)).isTrue(); 
+        
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void registerReturnsFailure() {
+        PasswordEncoder pe = org.springframework.security.crypto.password.NoOpPasswordEncoder.getInstance();
+
+        UserService us = new UserService(userDao, pe);
+        String name = null;
+        String realname = "john doe";
+        String password = "password";
+
+        assertThat(us.register(name, realname, password)).isFalse(); 
+        
+    }
+
 }
