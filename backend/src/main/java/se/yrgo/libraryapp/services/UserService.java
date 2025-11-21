@@ -10,6 +10,7 @@ public class UserService {
     private UserDao userDao;
 
     @Inject
+    public
     UserService(UserDao userDao) {
         this.userDao = userDao;
     }
