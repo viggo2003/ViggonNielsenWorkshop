@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
 public final class RealName {
     private static Logger logger = LoggerFactory.getLogger(RealName.class);
     private static final Set<String> invalidWords = new HashSet<>();
+    private static final Pattern SAFE_NAME_PATTERN = Pattern.compile("^[\\p{L} '-]{2,50}$");
 
     static {
         try (InputStream is = RealName.class.getClassLoader().getResourceAsStream("bad_words.txt");
@@ -41,6 +43,9 @@ public final class RealName {
      * 
      */
     public static boolean validate(String name) {
+        if (name == null || !SAFE_NAME_PATTERN.matcher(name.trim()).matches()) {
+            return false;
+        }
         String cleanName = Utils.cleanAndUnLeet(name);
         String[] words = cleanName.split("\\W+");
         for (int i = 1; i < words.length; i++) {
